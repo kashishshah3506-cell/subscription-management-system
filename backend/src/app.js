@@ -16,8 +16,13 @@ import userRoutes from './routes/userRoutes.js';
 
 const app = express();
 
+const allowedOrigins = [
+    'http://localhost:5173',
+    process.env.FRONTEND_URL, // set this on Render once your Vercel URL exists
+].filter(Boolean);
+
 app.use(cors({
-    origin: 'http://localhost:5173', // Vite default port
+    origin: allowedOrigins,
     credentials: true,
 }));
 app.use(express.json());

@@ -11,6 +11,9 @@ const pool = new Pool({
     host: process.env.DB_HOST,
     port: process.env.DB_PORT,
     database: process.env.DB_NAME,
+    // Render (and most managed Postgres hosts) require SSL; local pgAdmin/Postgres does not.
+    // Render sets NODE_ENV=production automatically; locally it stays undefined.
+    ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
 });
 
 pool.on('connect', () => {
