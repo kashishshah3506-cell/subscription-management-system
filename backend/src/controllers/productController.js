@@ -26,7 +26,9 @@ export const createProduct = async (req, res) => {
 // ============ GET ALL PRODUCTS (any authenticated user) ============
 export const getProducts = async (req, res) => {
     try {
-        const result = await pool.query('SELECT * FROM products ORDER BY created_at DESC');
+        const result = await pool.query(
+            'SELECT * FROM products WHERE is_active = TRUE ORDER BY created_at DESC'
+        );
         res.json({ products: result.rows });
     } catch (err) {
         console.error(err);
@@ -86,15 +88,18 @@ export const updateProduct = async (req, res) => {
     }
 };
 
-// ============ DELETE PRODUCT (Admin only) ============
+// ============ DELETE PRODUCT (soft delete — preserves historical records) ============
 export const deleteProduct = async (req, res) => {
     try {
         const { id } = req.params;
-        const result = await pool.query('DELETE FROM products WHERE id = $1 RETURNING id', [id]);
+        const result = await pool.query(
+            'UPDATE products SET is_active = FALSE, updated_at = NOW() WHERE id = $1 RETURNING id',
+            [id]
+        );
         if (result.rows.length === 0) {
             return res.status(404).json({ error: 'Product not found' });
         }
-        res.json({ message: 'Product deleted' });
+        res.json({ message: 'Product deactivated' });
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: 'Server error deleting product' });
